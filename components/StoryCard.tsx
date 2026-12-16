@@ -5,44 +5,70 @@ import {
   formatNumber,
   getAuthor,
   getGenre,
-  getPublishedChapters,
   statusLabels,
   type Story,
 } from "@/lib/data";
 
 // One story shown as a card. The whole card opens the story page:
 // the title link is stretched over the card ("after:absolute after:inset-0").
-// The "კითხვის დაწყება" link sits above it and opens chapter 1 directly.
-export default function StoryCard({ story }: { story: Story }) {
+// There is no box around the card: the cover is the visual.
+// "shelf" is the short version for home page shelves (no description, no numbers).
+export default function StoryCard({
+  story,
+  variant = "full",
+  headingLevel = "h3",
+}: {
+  story: Story;
+  variant?: "shelf" | "full";
+  headingLevel?: "h2" | "h3";
+}) {
   const genre = getGenre(story.genreId);
-  const firstChapter = getPublishedChapters(story.id)[0];
+  const Heading = headingLevel;
+  const coverProps = {
+    title: story.title,
+    genreName: genre?.name,
+    genreSlug: genre?.slug,
+    mature: story.rating === "mature",
+  };
 
   return (
-    <article className="relative flex w-full flex-col gap-2 rounded-lg border border-foreground/15 p-3">
-      <StoryCover title={story.title} genreName={genre?.name} />
-      <h3 className="font-semibold">
-        <Link href={`/stories/${story.id}`} className="after:absolute after:inset-0">
-          {story.title}
-        </Link>
-      </h3>
-      <p className="text-sm">{getAuthor(story.authorId)?.displayName}</p>
-      <p className="text-sm">
-        {genre?.name} · {statusLabels[story.status]} · თავები:{" "}
-        {countPublishedChapters(story.id)}
-        {story.rating === "mature" && " · 18+"}
-      </p>
-      <p className="flex-1 text-sm">{story.description}</p>
-      <p className="text-sm">
-        {formatNumber(story.views)} ნახვა · {formatNumber(story.likes)} მოწონება
-      </p>
-      {firstChapter && (
-        <Link
-          href={`/stories/${story.id}/chapters/${firstChapter.order}`}
-          className="relative z-10 text-sm underline"
-        >
-          კითხვის დაწყება
-        </Link>
-      )}
+    // Mobile: small cover on the left, text on the right. From "sm" up: cover on top.
+    <article className="group relative flex w-full gap-4 sm:flex-col sm:gap-3">
+      {/* The cover lifts a little on hover (turned off for "reduce motion" users). */}
+      <div className="w-20 shrink-0 transition-transform duration-150 ease-out group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 sm:w-full">
+        {/* Two cover sizes; only the one that fits the screen is shown. */}
+        <div className="sm:hidden">
+          <StoryCover {...coverProps} size="sm" />
+        </div>
+        <div className="hidden sm:block">
+          <StoryCover {...coverProps} size="md" />
+        </div>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-1">
+        <Heading className="font-serif font-semibold leading-snug">
+          <Link
+            href={`/stories/${story.id}`}
+            className="group-hover:underline after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+          >
+            {story.title}
+          </Link>
+        </Heading>
+        <p className="text-sm text-muted">
+          {getAuthor(story.authorId)?.displayName}
+          {" · "}
+          {genre?.name} · {statusLabels[story.status]} ·{" "}
+          {countPublishedChapters(story.id)} თავი
+        </p>
+        {variant === "full" && (
+          <>
+            <p className="line-clamp-3 text-sm">{story.description}</p>
+            <p className="text-sm text-muted tabular-nums">
+              {formatNumber(story.views)} ნახვა · {formatNumber(story.likes)} მოწონება
+            </p>
+          </>
+        )}
+      </div>
     </article>
   );
 }

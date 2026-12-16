@@ -44,61 +44,105 @@ export default async function StoryPage({ params }: PageProps<"/stories/[id]">) 
 
   const genre = getGenre(story.genreId);
   const chapters = getPublishedChapters(story.id);
+  const mature = story.rating === "mature";
 
   return (
-    <main className="mx-auto w-full max-w-5xl p-4">
-      <Link href="/stories" className="underline">
+    <main className="mx-auto w-full max-w-5xl px-4 py-8">
+      <Link href="/stories" className="link">
         ← ყველა ისტორია
       </Link>
 
-      <article className="mt-4 grid gap-4 sm:grid-cols-[12rem_1fr]">
-        <div className="w-40 sm:w-48">
-          <StoryCover title={story.title} genreName={genre?.name} />
+      {/* Phones: cover on top, text below. From "sm" up: two columns. */}
+      <article className="mt-6 grid gap-6 sm:grid-cols-[12rem_1fr]">
+        <div className="w-36 sm:w-48">
+          <StoryCover
+            title={story.title}
+            genreName={genre?.name}
+            genreSlug={genre?.slug}
+            mature={mature}
+            size="md"
+          />
         </div>
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold">{story.title}</h1>
-          <p>ავტორი: {getAuthor(story.authorId)?.displayName}</p>
-          <p>
-            ჟანრი:{" "}
+        <div className="flex flex-col gap-4">
+          <h1 className="font-serif text-3xl font-bold">{story.title}</h1>
+
+          {/* One quiet line of facts: author · genre · status · chapters. */}
+          <p className="text-muted">
+            {getAuthor(story.authorId)?.displayName}
             {genre && (
-              <Link href={`/genres/${genre.slug}`} className="underline">
-                {genre.name}
-              </Link>
-            )}{" "}
-            · {statusLabels[story.status]}
-            {story.rating === "mature" && " · 18+"}
+              <>
+                {" · "}
+                <Link href={`/genres/${genre.slug}`} className="link">
+                  {genre.name}
+                </Link>
+              </>
+            )}
+            {" · "}
+            {statusLabels[story.status]} · {chapters.length} თავი
           </p>
-          <p>
+
+          {mature && (
+            <p className="flex items-center gap-2 text-sm">
+              <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-bold text-background">
+                18+
+              </span>
+              განკუთვნილია 18+ მკითხველისთვის
+            </p>
+          )}
+
+          {/* tabular-nums: every digit has the same width, so numbers line up. */}
+          <p className="text-sm tabular-nums text-muted">
             {formatNumber(story.views)} ნახვა · {formatNumber(story.likes)}{" "}
             მოწონება
           </p>
-          <p>{story.tags.map((tag) => `#${tag}`).join(" ")}</p>
-          <p>{story.description}</p>
+
           {chapters[0] && (
-            <Link
-              href={`/stories/${story.id}/chapters/${chapters[0].order}`}
-              className="underline"
-            >
-              კითხვის დაწყება
-            </Link>
+            <div>
+              <Link
+                href={`/stories/${story.id}/chapters/${chapters[0].order}`}
+                className="btn-primary"
+              >
+                კითხვის დაწყება
+              </Link>
+            </div>
           )}
-          <p className="text-sm">
+
+          {/* Tags are plain labels for now, not links. */}
+          <ul className="flex flex-wrap gap-2">
+            {story.tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full border border-line px-3 text-sm"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+
+          <p className="font-serif leading-relaxed">{story.description}</p>
+
+          <p className="text-sm text-muted">
             მოწონება, კომენტარი და ავტორის გამოწერა შესვლის შემდეგ იქნება
             ხელმისაწვდომი.
           </p>
         </div>
       </article>
 
-      <section className="mt-6">
-        <h2 className="mb-2 text-xl font-semibold">
-          თავები ({chapters.length})
-        </h2>
-        <ol className="list-decimal space-y-1 pl-6">
+      <section className="mt-10">
+        <h2 className="mb-3 font-serif text-2xl font-bold">თავები</h2>
+        <ol className="border-b border-line">
           {chapters.map((chapter) => (
-            <li key={chapter.id}>
+            <li
+              key={chapter.id}
+              className="flex min-h-11 items-center gap-3 border-t border-line py-2"
+            >
+              {/* The chapter number, quiet and lined up. */}
+              <span className="w-6 text-right tabular-nums text-muted">
+                {chapter.order}
+              </span>
               <Link
                 href={`/stories/${story.id}/chapters/${chapter.order}`}
-                className="underline"
+                className="hover:text-accent hover:underline"
               >
                 {chapter.title}
               </Link>

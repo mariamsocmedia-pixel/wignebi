@@ -13,9 +13,10 @@ export const statusLabels: Record<string, string> = {
   completed: "დასრულებული",
 };
 
-// Numbers like 9350 are shown as "9 350".
+// Numbers like 9350 are shown as "9 350" ("always" groups 4-digit numbers too).
+const numberFormat = new Intl.NumberFormat("ka-GE", { useGrouping: "always" });
 export function formatNumber(value: number): string {
-  return value.toLocaleString("ka-GE");
+  return numberFormat.format(value);
 }
 
 // ---------- Stories ----------
@@ -27,9 +28,31 @@ export function getPublishedStories(): Story[] {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-// "ახალი ისტორიები": the most recently updated stories.
-export function getNewestStories(limit: number): Story[] {
-  return getPublishedStories().slice(0, limit);
+// "ახლახან განახლებული": the most recently updated stories,
+// skipping any ids already shown elsewhere on the page.
+export function getNewestStories(limit: number, excludeIds: string[] = []): Story[] {
+  return getPublishedStories()
+    .filter((story) => !excludeIds.includes(story.id))
+    .slice(0, limit);
+}
+
+// Sort options for the /stories page.
+export const storySorts = {
+  new: "ახლახან განახლებული",
+  popular: "პოპულარული",
+  completed: "დასრულებული",
+} as const;
+export type StorySort = keyof typeof storySorts;
+
+export function getSortedStories(sort: StorySort): Story[] {
+  const stories = getPublishedStories();
+  if (sort === "popular") return [...stories].sort((a, b) => b.views - a.views);
+  if (sort === "completed") return stories.filter((s) => s.status === "completed");
+  return stories;
+}
+
+export function getStoriesByAuthor(authorId: string): Story[] {
+  return getPublishedStories().filter((story) => story.authorId === authorId);
 }
 
 // "პოპულარული ისტორიები": the most viewed stories.

@@ -31,12 +31,22 @@ export default async function GenrePage({ params }: PageProps<"/genres/[slug]">)
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4">
-      <Link href="/genres" className="underline">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
+      <Link href="/genres" className="link self-start">
         ← ყველა ჟანრი
       </Link>
-      <h1 className="text-2xl font-bold">{genre.name}</h1>
-      <StoryGrid stories={getStoriesByGenre(genre.id)} />
+      <h1 className="font-serif text-3xl font-bold">{genre.name}</h1>
+      <StoryGrid
+        stories={getStoriesByGenre(genre.id)}
+        variant="full"
+        headingLevel="h2"
+        emptyText="ამ ჟანრში ჯერ ისტორიები არ არის."
+        emptyAction={
+          <Link href="/genres" className="link">
+            სხვა ჟანრების ნახვა
+          </Link>
+        }
+      />
     </main>
   );
 }
